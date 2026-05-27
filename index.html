@@ -1,0 +1,527 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>ALGEBRAX // Games Hub</title>
+    <style>
+        /* Modern Design System Reset & Variables */
+        :root {
+            --bg-main: #0a0c10;
+            --bg-surface: #121620;
+            --bg-card: #1a1f2c;
+            --accent: #00ffcc;
+            --accent-glow: rgba(0, 255, 204, 0.3);
+            --text-primary: #ffffff;
+            --text-secondary: #8b9bb4;
+            --border: #242c3d;
+            --font-mono: 'Courier New', Courier, monospace;
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        body {
+            background-color: var(--bg-main);
+            color: var(--text-primary);
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+            overflow-x: hidden;
+        }
+
+        /* Unique Handcrafted Header */
+        header {
+            background: linear-gradient(180deg, rgba(18,22,32,1) 0%, rgba(10,12,16,1) 100%);
+            border-bottom: 1px solid var(--border);
+            padding: 1.5rem 2rem;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .logo-area {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+
+        .logo-icon {
+            font-family: var(--font-mono);
+            font-weight: bold;
+            font-size: 1.4rem;
+            color: var(--accent);
+            border: 2px solid var(--accent);
+            padding: 2px 8px;
+            border-radius: 4px;
+            box-shadow: 0 0 10px var(--accent-glow);
+        }
+
+        .logo-text h1 {
+            font-size: 1.25rem;
+            font-weight: 800;
+            letter-spacing: 1px;
+            text-transform: uppercase;
+        }
+
+        .logo-text p {
+            font-size: 0.75rem;
+            color: var(--text-secondary);
+            font-family: var(--font-mono);
+        }
+
+        .stats-badge {
+            font-family: var(--font-mono);
+            font-size: 0.85rem;
+            background: rgba(255, 255, 255, 0.03);
+            padding: 6px 12px;
+            border-radius: 20px;
+            border: 1px solid var(--border);
+            color: var(--text-secondary);
+        }
+
+        .stats-badge span {
+            color: var(--accent);
+            font-weight: bold;
+        }
+
+        /* Main Workspace Layout */
+        main {
+            flex: 1;
+            display: grid;
+            grid-template-columns: 380px 1fr;
+            max-width: 1600px;
+            width: 100%;
+            margin: 0 auto;
+            gap: 2rem;
+            padding: 2rem;
+        }
+
+        /* Sidebar Game List */
+        .sidebar {
+            display: flex;
+            flex-direction: column;
+            gap: 1rem;
+            max-height: calc(100vh - 160px);
+            overflow-y: auto;
+            padding-right: 5px;
+        }
+
+        .sidebar::-webkit-scrollbar {
+            width: 6px;
+        }
+        .sidebar::-webkit-scrollbar-track {
+            background: transparent;
+        }
+        .sidebar::-webkit-scrollbar-thumb {
+            background: var(--border);
+            border-radius: 3px;
+        }
+
+        .sidebar-title {
+            font-family: var(--font-mono);
+            font-size: 0.8rem;
+            color: var(--text-secondary);
+            text-transform: uppercase;
+            letter-spacing: 2px;
+            margin-bottom: 0.5rem;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .sidebar-title::after {
+            content: '';
+            flex: 1;
+            height: 1px;
+            background: var(--border);
+        }
+
+        .game-card {
+            background: var(--bg-surface);
+            border: 1px solid var(--border);
+            border-radius: 12px;
+            padding: 1.25rem;
+            cursor: pointer;
+            transition: all 0.25s cubic-bezier(0.4, 0, 0.2, 1);
+            position: relative;
+            overflow: hidden;
+        }
+
+        .game-card:hover {
+            border-color: rgba(0, 255, 204, 0.4);
+            transform: translateY(-2px);
+            background: var(--bg-card);
+        }
+
+        .game-card.active {
+            border-color: var(--accent);
+            background: var(--bg-card);
+            box-shadow: 0 4px 20px rgba(0, 255, 204, 0.08);
+        }
+
+        .game-card.active::before {
+            content: '';
+            position: absolute;
+            left: 0;
+            top: 0;
+            bottom: 0;
+            width: 4px;
+            background: var(--accent);
+        }
+
+        .game-meta {
+            display: flex;
+            justify-content: space-between;
+            font-family: var(--font-mono);
+            font-size: 0.7rem;
+            color: var(--text-secondary);
+            margin-bottom: 0.5rem;
+        }
+
+        .game-card h3 {
+            font-size: 1.1rem;
+            font-weight: 700;
+            margin-bottom: 0.5rem;
+            line-height: 1.3;
+        }
+
+        .game-card p {
+            font-size: 0.85rem;
+            color: var(--text-secondary);
+            line-height: 1.4;
+            margin-bottom: 1rem;
+        }
+
+        .card-footer {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .tags {
+            display: flex;
+            gap: 6px;
+        }
+
+        .tag {
+            font-size: 0.7rem;
+            background: rgba(255, 255, 255, 0.05);
+            padding: 3px 8px;
+            border-radius: 4px;
+            color: var(--text-secondary);
+            border: 1px solid transparent;
+        }
+        
+        .game-card.active .tag {
+            border-color: rgba(0, 255, 204, 0.15);
+            color: var(--accent);
+        }
+
+        .action-btn {
+            font-family: var(--font-mono);
+            font-size: 0.75rem;
+            font-weight: bold;
+            color: var(--text-primary);
+            background: transparent;
+            border: none;
+            display: flex;
+            align-items: center;
+            gap: 4px;
+        }
+
+        .game-card.active .action-btn {
+            color: var(--accent);
+        }
+
+        /* Main Theater Arcade Cabinet Viewport */
+        .theater-container {
+            display: flex;
+            flex-direction: column;
+            gap: 1rem;
+        }
+
+        .cabinet-frame {
+            background: #131722;
+            border: 4px solid #1f2535;
+            border-radius: 16px;
+            box-shadow: inset 0 0 40px rgba(0,0,0,0.8), 0 20px 40px rgba(0,0,0,0.4);
+            position: relative;
+            width: 100%;
+            aspect-ratio: 4 / 3; 
+            overflow: hidden;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+        }
+
+        .cabinet-frame::after {
+            content: '';
+            position: absolute;
+            inset: 0;
+            border-radius: 12px;
+            box-shadow: inset 0 0 20px rgba(0,255,204,0.05);
+            pointer-events: none;
+        }
+
+        .screen-placeholder {
+            text-align: center;
+            padding: 2rem;
+            z-index: 1;
+            transition: opacity 0.3s ease;
+        }
+
+        .placeholder-icon {
+            font-size: 3.5rem;
+            margin-bottom: 1rem;
+            opacity: 0.3;
+            animation: pulse 2s infinite ease-in-out;
+        }
+
+        @keyframes pulse {
+            0% { opacity: 0.2; transform: scale(0.98); }
+            50% { opacity: 0.5; transform: scale(1.02); }
+            100% { opacity: 0.2; transform: scale(0.98); }
+        }
+
+        .screen-placeholder h2 {
+            font-family: var(--font-mono);
+            font-size: 1.3rem;
+            letter-spacing: 1px;
+            margin-bottom: 0.5rem;
+            color: var(--text-secondary);
+        }
+
+        .screen-placeholder p {
+            font-size: 0.9rem;
+            color: rgba(139, 155, 180, 0.6);
+        }
+
+        .scratch-iframe {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            border: none;
+            background: #000;
+            display: none;
+            border-radius: 12px;
+        }
+
+        /* Dashboard Game Context Info below Cabinet */
+        .cabinet-footer {
+            background: var(--bg-surface);
+            border: 1px solid var(--border);
+            border-radius: 12px;
+            padding: 1.5rem;
+            display: flex;
+            justify-content: space-between;
+            align-items: flex-start;
+            min-height: 100px;
+        }
+
+        .active-details h2 {
+            font-size: 1.4rem;
+            font-weight: 800;
+            margin-bottom: 0.5rem;
+        }
+
+        .active-details p {
+            color: var(--text-secondary);
+            font-size: 0.95rem;
+            line-height: 1.5;
+        }
+
+        .meta-panel {
+            text-align: right;
+            font-family: var(--font-mono);
+            font-size: 0.8rem;
+            color: var(--text-secondary);
+            display: flex;
+            flex-direction: column;
+            gap: 6px;
+        }
+
+        .meta-panel span {
+            color: var(--text-primary);
+        }
+
+        @media (max-width: 1024px) {
+            main {
+                grid-template-columns: 1fr;
+            }
+            .sidebar {
+                max-height: none;
+                order: 2;
+            }
+            .theater-container {
+                order: 1;
+            }
+        }
+
+        @media (max-width: 600px) {
+            header {
+                flex-direction: column;
+                gap: 1rem;
+                text-align: center;
+            }
+            .meta-panel {
+                text-align: left;
+                margin-top: 1rem;
+            }
+            .cabinet-footer {
+                flex-direction: column;
+            }
+        }
+    </style>
+</head>
+<body>
+
+    <header>
+        <div class="logo-area">
+            <div class="logo-icon">✖</div>
+            <div class="logo-text">
+                <h1>AlgebraX</h1>
+                <p>ARCADE PROJECT HUB</p>
+            </div>
+        </div>
+        <div class="stats-badge">
+            SYSTEM STATUS: <span>ONLINE</span> // KERNEL: <span>v4.0_LIVE</span>
+        </div>
+    </header>
+
+    <main>
+        <section class="sidebar">
+            <div class="sidebar-title">Select Terminal</div>
+
+            <div class="game-card" onclick="launchGame('1325245066', this, 'Beach Ball Bounce', 'Keep the dynamic beach ball active in the zone. Control momentum, timing, and physics values to rack up the ultimate high score before it hits the ground.')">
+                <div class="game-meta">
+                    <span>SYS_ID: #1325245066</span>
+                    <span>v1.0</span>
+                </div>
+                <h3>Beach Ball Bounce</h3>
+                <p>A fast-paced, physics-driven arcade challenge tracking reflexes and control.</p>
+                <div class="card-footer">
+                    <div class="tags">
+                        <span class="tag">Arcade</span>
+                        <span class="tag">Physics</span>
+                    </div>
+                    <button class="action-btn">BOOT ➔</button>
+                </div>
+            </div>
+
+            <div class="game-card" onclick="launchGame('1309691207', this, 'Power Up', 'Collect system upgrades, break past progression blocks, and maximize your output. Navigate tricky pathways while timing your boosts perfectly.')">
+                <div class="game-meta">
+                    <span>SYS_ID: #1309691207</span>
+                    <span>v1.2</span>
+                </div>
+                <h3>Power Up</h3>
+                <p>Action-oriented platforming centered on momentum shifts and upgrades.</p>
+                <div class="card-footer">
+                    <div class="tags">
+                        <span class="tag">Action</span>
+                        <span class="tag">Upgrades</span>
+                    </div>
+                    <button class="action-btn">BOOT ➔</button>
+                </div>
+            </div>
+
+            <div class="game-card" onclick="launchGame('1317383390', this, 'The Floor is Lava', 'The ultimate environmental survival trial. Scramble upward using platforms, dodge falling debris, and ensure you do not make contact with the rising lower grid.')">
+                <div class="game-meta">
+                    <span>SYS_ID: #1317383390</span>
+                    <span>v2.0</span>
+                </div>
+                <h3>The Floor is Lava</h3>
+                <p>High-stakes vertical platformer where one bad jump resets your run.</p>
+                <div class="card-footer">
+                    <div class="tags">
+                        <span class="tag">Survival</span>
+                        <span class="tag">Platformer</span>
+                    </div>
+                    <button class="action-btn">BOOT ➔</button>
+                </div>
+            </div>
+
+            <div class="game-card" onclick="launchGame('1318865824', this, 'Cube Dodge', 'An intense geometric avoidance simulation. Move rapidly across the playfield as obstacle matrices drop, split, and speed up around you.')">
+                <div class="game-meta">
+                    <span>SYS_ID: #1318865824</span>
+                    <span>v0.9</span>
+                </div>
+                <h3>Cube Dodge</h3>
+                <p>Pure mechanical skill sandbox testing your spatial processing limits.</p>
+                <div class="card-footer">
+                    <div class="tags">
+                        <span class="tag">Avoidance</span>
+                        <span class="tag">Skill</span>
+                    </div>
+                    <button class="action-btn">BOOT ➔</button>
+                </div>
+            </div>
+        </section>
+
+        <section class="theater-container">
+            <div class="cabinet-frame" id="cabinetFrame">
+                <div class="screen-placeholder" id="placeholder">
+                    <div class="placeholder-icon">🕹️</div>
+                    <h2>AWAITING SELECTION</h2>
+                    <p>Select an active matrix terminal on the left panel to execute runtime.</p>
+                </div>
+                <iframe class="scratch-iframe" id="scratchPlayer" allowtransparency="true" scrolling="no" allowfullscreen></iframe>
+            </div>
+
+            <div class="cabinet-footer">
+                <div class="active-details" id="activeDetails">
+                    <h2 style="color: var(--text-secondary); font-family: var(--font-mono); font-size: 1.1rem;">[ SYSTEM STANDBY ]</h2>
+                    <p>Select an indexed game framework to map input keys, creative parameters, and launch the dynamic viewport.</p>
+                </div>
+                <div class="meta-panel" id="metaPanel">
+                    <div>DEVELOPER: <span style="color:var(--accent);">ALGEBRAX</span></div>
+                    <div>SOURCE: <span>SCRATCH.MIT</span></div>
+                    <div>EMBED: <span>SECURE</span></div>
+                </div>
+            </div>
+        </section>
+    </main>
+
+    <script>
+        function launchGame(projectId, cardElement, title, description) {
+            const player = document.getElementById('scratchPlayer');
+            const placeholder = document.getElementById('placeholder');
+            const details = document.getElementById('activeDetails');
+            const panel = document.getElementById('metaPanel');
+
+            // Reset UI lists
+            document.querySelectorAll('.game-card').forEach(card => {
+                card.classList.remove('active');
+                card.querySelector('.action-btn').innerHTML = 'BOOT ➔';
+            });
+
+            // Set current card active states
+            cardElement.classList.add('active');
+            cardElement.querySelector('.action-btn').innerHTML = 'RUNNING ⬤';
+
+            // Swap iframe targets securely without causing global page stutter
+            placeholder.style.display = 'none';
+            player.style.display = 'block';
+            player.src = `https://scratch.mit.edu/projects/${projectId}/embed`;
+
+            // Rewrite lower deck details
+            details.innerHTML = `
+                <h2>${title}</h2>
+                <p>${description}</p>
+            `;
+
+            panel.innerHTML = `
+                <div>DEVELOPER: <span style="color:var(--accent);">ALGEBRAX</span></div>
+                <div>PROJECT ID: <span style="color: #fff;">#${projectId}</span></div>
+                <div>STATUS: <span style="color: #00ff88; font-weight:bold;">ACTIVE</span></div>
+            `;
+        }
+    </script>
+</body>
+</html>
